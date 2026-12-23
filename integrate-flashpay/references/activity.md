@@ -10,9 +10,16 @@ Read the user's message before editing any screen.
    - Found a Fragment: wire **only** that Fragment. Use the Fragment section below.
    - Found an Activity: wire **only** that Activity. Use the Activity section below.
    - Not found: stop. Say the class was not found. Do not create a screen and do not edit `MainActivity`.
-2. The user named no screen. Do **not** edit `MainActivity` or any existing screen. Create `PaymentFragment` and `PaymentActivity` in the `payment` package. Use the Default section below.
+2. The user did not name a Fragment or an Activity, and they did name a call site: a file path, a composable, a button, or a pasted click they said to replace. Search the app module for that code.
+   - Do not create `PaymentActivity` or `PaymentFragment`. Do not register an Activity.
+   - `registerForActivityResult` is a property initialiser, so it cannot live in a composable. Find the `AppCompatActivity` that shows that UI. Put `flow`, `permissionLauncher`, `withPermissions`, and `flow.release()` in `onDestroy` on that Activity, using the members in the Activity section below. Do not add `PayUDefaultUi.addTestPayButton`.
+   - If that Activity is not an `AppCompatActivity`, change only its superclass to `AppCompatActivity`.
+   - Replace only the lines they pointed at with the start call. When those lines are inside a composable, the click calls a method on that Activity which runs `withPermissions { flow.start(PayUSettings.uatTestCard()) }`. Leave every other click in the file alone.
+   - Edit `MainActivity` only when that call site is hosted by `MainActivity`.
+   - Not found: stop. Say the call site was not found. Do not create a screen.
+3. The user named no screen and no call site. Do **not** edit `MainActivity` or any existing screen. Create `PaymentFragment` and `PaymentActivity` in the `payment` package. Use the Default section below.
 
-Never wire a second screen. `MainActivity` is edited only when the user named `MainActivity`.
+Never wire a second screen. `MainActivity` is edited only when the user named `MainActivity`, or when the named call site is hosted by `MainActivity`.
 
 The SDK needs a `FragmentActivity`. `PayUDefaultUi` needs an `AppCompatActivity`. A Fragment's host Activity must already be an `AppCompatActivity`. If it is not, change only that Activity's superclass to `AppCompatActivity`. Do not put the payment flow in that Activity.
 
